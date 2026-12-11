@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SELLER
+  RUNNER
+}
+
+enum DeliveryStatus {
+  PENDING
+  ASSIGNED
+  PICKED_UP
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id                  String     @id @default(uuid()) @db.Uuid
+  email               String     @unique
+  password            String
+  name                String
+  phone               String
+  role                Role
+  store_name          String?
+  deliveries_created  Delivery[] @relation("SellerDeliveries")
+  deliveries_assigned Delivery[] @relation("RunnerDeliveries")
+  created_at          DateTime   @default(now())
+  updated_at          DateTime   @updatedAt
+}
+
+model Delivery {
+  id                  String         @id @default(uuid()) @db.Uuid
+  tracking_code       String         @unique
+  qr_token            String         @unique @default(uuid()) @db.Uuid
+  seller_id           String         @db.Uuid
+  runner_id           String?        @db.Uuid
+  buyer_name          String
+  buyer_phone         String
+  delivery_address    String
+  suburb              String
+  city                String         @default("Johannesburg")
+  package_description String
+  price_zar           Decimal        @db.Decimal(10, 2)
+  status              DeliveryStatus @default(PENDING)
+  current_latitude    Float?
+  current_longitude   Float?
+  created_at          DateTime       @default(now())
+  updated_at          DateTime       @updatedAt
+  delivered_at        DateTime?
+
+  seller User            @relation("SellerDeliveries", fields: [seller_id], references: [id])
+  runner User?           @relation("RunnerDeliveries", fields: [runner_id], references: [id])
+  events DeliveryEvent[]
+
+  @@index([seller_id])
+  @@index([runner_id])
+  @@index([status])
+}
+
+model DeliveryEvent {
+  id          String         @id @default(uuid()) @db.Uuid
+  delivery_id String         @db.Uuid
+  status      DeliveryStatus
+  note        String
+  actor_id    String?        @db.Uuid
+  created_at  DateTime       @default(now())
+
+  delivery Delivery @relation(fields: [delivery_id], references: [id], onDelete: Cascade)
+
+  @@index([delivery_id])
+}
