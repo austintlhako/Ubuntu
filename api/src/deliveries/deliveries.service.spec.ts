@@ -247,5 +247,34 @@ describe('DeliveriesService', () => {
     expect(tracked.store_name).toBe('Kasi Threads SA');
     expect(tracked).not.toHaveProperty('qr_token');
     expect(tracked).not.toHaveProperty('delivery_address');
+
+    prismaMock.delivery.findUnique.mockResolvedValueOnce({
+      tracking_code: 'UBU-11111',
+      status: DeliveryStatus.ASSIGNED,
+      package_description: 'Custom Varsity Jacket',
+      buyer_name: 'Kagiso Rabada',
+      buyer_phone: '0823456789',
+      suburb: 'Maboneng',
+      city: 'Johannesburg',
+      current_latitude: null,
+      current_longitude: null,
+      created_at: new Date('2026-12-11T10:00:00Z'),
+      updated_at: new Date('2026-12-11T10:15:00Z'),
+      delivered_at: null,
+      seller: {
+        name: 'Tshepo Modise',
+        store_name: 'Kasi Threads SA',
+      },
+      runner: {
+        name: 'Sipho Dlamini',
+      },
+      events: [],
+    });
+
+    const localPhoneTracked = (await service.getPublicTracking(
+      'UBU-11111',
+    )) as Record<string, unknown>;
+    expect(localPhoneTracked.buyer_name).toBe('Kagiso R.');
+    expect(localPhoneTracked.buyer_phone).toBe('+27 *** *** 6789');
   });
 });

@@ -1,6 +1,6 @@
 # Contributions & Authorship Statement
 
-- **Author**: **Austin** (Solo Capstone Developer)
+- **Author**: **Kamogelo Austin Tlhako** (Solo Capstone Developer)
 - **Project**: **Ubuntu** — Trust-First Last-Mile Urban Logistics for Township & Independent E-Commerce
 
 ## Declaration of Individual Authorship

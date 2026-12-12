@@ -50,11 +50,8 @@ function maskBuyerPhone(phone: string): string {
     return '***';
   }
   const lastFour = compact.slice(-4);
-  if (compact.startsWith('+27')) {
+  if (compact.startsWith('+27') || compact.startsWith('0') || compact.startsWith('27')) {
     return `+27 *** *** ${lastFour}`;
-  }
-  if (compact.startsWith('0')) {
-    return `0** *** ${lastFour}`;
   }
   return `*** *** ${lastFour}`;
 }
